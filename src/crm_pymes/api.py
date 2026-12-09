@@ -100,10 +100,26 @@ def _html_presupuesto(datos: dict) -> str:
   .totales div {{ display: flex; justify-content: space-between; padding: .2rem 0; }}
   .totales .total {{ font-weight: bold; border-top: 2px solid #222; }}
   button {{ margin-top: 1rem; padding: .5rem 1rem; }}
-  @media print {{ button {{ display: none; }} body {{ margin: 0; }} }}
+  .barra {{ display: flex; gap: .5rem; flex-wrap: wrap; align-items: center;
+    margin-bottom: 1rem; padding: .6rem .8rem; background: #eef1f4;
+    border: 1px solid #d5dce3; border-radius: .5rem; }}
+  .barra p {{ margin: 0; font-size: .9rem; color: #444; }}
+  .barra .volver {{ background: #17202e; color: #fff; border: none;
+    border-radius: .4rem; cursor: pointer; }}
+  @media print {{ button, .barra {{ display: none; }} body {{ margin: 0; }} }}
 </style>
 </head>
 <body>
+<div class="barra">
+<button class="volver" onclick="volverACartera()">← Volver a la cartera</button>
+<button onclick="window.print()">Imprimir / guardar como PDF</button>
+<p>Esta vista es solo para imprimir. La cartera sigue abierta en la otra pestaña.</p>
+</div>
+<script>
+function volverACartera() {{
+  if (window.opener) {{ window.close(); }} else {{ window.location.href = "/"; }}
+}}
+</script>
 <h1>Presupuesto nº {datos["id"]}</h1>
 <p><strong>{esc(datos["empresa"])}</strong><br>
 Fecha: {esc(datos["fecha"])} · Estado: {esc(datos["estado"])}</p>

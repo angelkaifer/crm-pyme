@@ -110,6 +110,10 @@ def test_imprimir_presupuesto_html_con_totales():
     assert "121.80 €" in html  # cuota IVA
     assert "701.80 €" in html  # total
     assert "window.print()" in html  # botón imprimir / guardar como PDF
+    # Salida cómoda si se pulsa Imprimir por error: botón Volver visible en
+    # pantalla (oculto al imprimir) que cierra la pestaña o vuelve a la app.
+    assert "Volver a la cartera" in html
+    assert "window.close()" in html
     assert c.get("/api/presupuestos/999/imprimir", auth=AUTH).status_code == 404
 
 

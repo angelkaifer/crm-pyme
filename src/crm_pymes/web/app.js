@@ -300,8 +300,13 @@ document.getElementById("app").addEventListener("click", async (evento) => {
       });
       if (!respuesta.ok) throw new Error(await respuesta.text());
       const ventana = window.open("", "_blank");
+      if (!ventana) {
+        mensaje("El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes para esta página y vuelve a pulsar Imprimir.");
+        return;
+      }
       ventana.document.write(await respuesta.text());
       ventana.document.close();
+      ventana.focus();
     } else if (boton.dataset.aceptar) {
       const respuesta = await fetch(`/api/presupuestos/${boton.dataset.aceptar}/aceptar`, {
         method: "POST", headers: cabeceras(),

@@ -236,3 +236,20 @@ Servidor detenido tras las pruebas; ningún proceso quedó en ejecución.
   con SQLite.
 - `iniciar.bat`: no ejecutado en esta VM (no hay Windows); verificar con
   doble clic en un equipo Windows antes de darlo por cerrado.
+
+## Corrección: salida de la vista de impresión (2026-12-09)
+
+Problema reportado por Angel: al pulsar Imprimir en un presupuesto, la vista
+de impresión se abría en una pestaña nueva sin ninguna forma cómoda de volver;
+si se pulsaba por error, el usuario se quedaba bloqueado ahí.
+
+Corrección: la vista de impresión ahora tiene una barra superior con un botón
+"← Volver a la cartera" (cierra la pestaña si se abrió desde la app, o vuelve
+a "/" si se abrió directamente) y un texto que explica que la cartera sigue
+abierta en la otra pestaña. La barra no sale impresa. Además, si el navegador
+bloquea la ventana emergente, la app avisa con un mensaje en vez de fallar
+en silencio.
+
+Verificación: 33 tests en verde (el test de imprimir comprueba "Volver a la
+cartera" y "window.close()"), ruff limpio, y GET /api/presupuestos/1/imprimir
+en vivo 200 con el botón Volver presente.
