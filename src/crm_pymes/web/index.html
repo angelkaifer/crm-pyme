@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM Pyme — clientes, presupuestos y facturas</title>
+<link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+<header>
+  <h1>CRM Pyme</h1>
+  <p>Clientes, leads, presupuestos y facturación en un solo lugar.</p>
+</header>
+<main>
+  <section id="login">
+    <h2>Acceso</h2>
+    <p>Usuario de demo: <code>admin</code> · Contraseña: <code>admin1234</code>
+       (cámbiala con <code>CRM_USUARIO</code> y <code>CRM_CLAVE</code>).</p>
+    <form id="form-login">
+      <label>Usuario <input name="usuario" value="admin" required></label>
+      <label>Contraseña <input name="clave" type="password" value="admin1234" required></label>
+      <button type="submit">Entrar</button>
+    </form>
+    <p id="error-login" class="error" hidden>Credenciales no válidas.</p>
+  </section>
+
+  <section id="app" hidden>
+    <h2>Panel</h2>
+    <div id="panel" class="tarjetas"></div>
+    <p><a id="enlace-csv" href="/api/exportar/facturas.csv">Descargar facturas (CSV)</a></p>
+
+    <h2>Clientes</h2>
+    <input id="buscar-cliente" type="search" placeholder="Buscar por nombre o email…">
+    <ul id="lista-clientes"></ul>
+    <form id="form-cliente">
+      <h3>Nuevo cliente</h3>
+      <label>Nombre <input name="nombre" required></label>
+      <label>Email <input name="email" type="email" required></label>
+      <label>Teléfono <input name="telefono"></label>
+      <label>NIF <input name="nif"></label>
+      <button type="submit">Guardar cliente</button>
+    </form>
+
+    <h2>Leads</h2>
+    <label>Filtrar por estado
+      <select id="filtro-lead">
+        <option value="">Todos</option>
+        <option>nuevo</option><option>contactado</option><option>propuesta</option>
+        <option>ganado</option><option>perdido</option>
+      </select>
+    </label>
+    <ul id="lista-leads"></ul>
+
+    <h2>Presupuestos</h2>
+    <ul id="lista-presupuestos"></ul>
+
+    <h2>Facturas</h2>
+    <ul id="lista-facturas"></ul>
+    <form id="form-cobro">
+      <h3>Registrar cobro</h3>
+      <label>ID de factura <input name="factura_id" type="number" min="1" required></label>
+      <label>Importe (€) <input name="importe" type="number" step="0.01" min="0.01" required></label>
+      <label>Método <input name="metodo" placeholder="transferencia"></label>
+      <button type="submit">Registrar cobro</button>
+    </form>
+    <p id="mensaje"></p>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
