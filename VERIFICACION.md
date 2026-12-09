@@ -100,6 +100,71 @@ CRM_DATABASE_URL="sqlite:////tmp/crm-verif.db" CRM_PUERTO=8123 .venv/bin/python 
 Servidores de verificación detenidos tras las pruebas; ningún proceso
 quedó en ejecución.
 
+## Revisión 2026-12-09: interfaz web completa y lanzadores
+
+La interfaz servida en `/` solo permitía probar parte del CRM: panel,
+clientes (listar/buscar/crear), leads (listar y filtrar por estado),
+presupuestos (solo listar) y facturas (listar y registrar cobro). No se
+podía crear leads, cambiar su estado, filtrar por asesor, ver
+seguimientos, crear presupuestos, aceptarlos, facturarlos ni imprimirlos;
+y el enlace CSV era directo, por lo que el navegador volvía a pedir las
+credenciales (la autenticación va en la cabecera de `fetch`).
+
+Cambios (`src/crm_pymes/web/index.html`, `app.js`, `estilos.css`):
+formulario de nuevo lead (estado, origen, importe estimado, cliente,
+asesor, próximo seguimiento); filtro por asesor (opciones tomadas de los
+leads existentes); cambio de estado por lead con solo las transiciones
+permitidas; sección de seguimientos con vencidos y próximos y horizonte
+en días configurable; formulario de nuevo presupuesto con líneas
+dinámicas (concepto, cantidad, precio sin IVA, tipo de IVA 0/4/10/21 %);
+botones Imprimir (abre el HTML imprimible en una ventana nueva),
+Aceptar y Facturar por presupuesto; botón Cobrar por factura que
+rellena el formulario de cobro; descarga CSV con la sesión actual
+(`fetch` + blob, sin pedir credenciales de nuevo). Ningún endpoint
+nuevo: todos ya existían; solo se ha añadido el test
+`test_web_incluye_formularios_y_secciones` en `tests/test_api.py`
+(32 tests en total). Sin cambios en la lógica de dominio.
+
+Lanzadores nuevos en la raíz: `iniciar.bat` (Windows, doble clic; prueba
+`python` y si falla usa `py`) e `iniciar.sh` (Linux/macOS). Ambos crean
+`.venv` si no existe, instalan con `pip install -e ".[dev]"`, copian
+`.env.example` a `.env` si no existe, arrancan con `CRM_PUERTO=8102` y
+abren el navegador en http://127.0.0.1:8102/. README con sección
+«Probar con interfaz» al principio (3 pasos).
+
+Servidor arrancado con base temporal en `/tmp/crm-verif3.db` y puerto
+8102 (seed automático: 5 clientes, 6 leads, 2 facturas; base eliminada
+tras las pruebas):
+
+```bash
+CRM_DATABASE_URL="sqlite:////tmp/crm-verif3.db" CRM_PUERTO=8102 .venv/bin/python -m crm_pymes.main
+```
+
+| Comprobación | Resultado |
+|---|---|
+| `GET /` | 200, HTML con `form-lead`, `filtro-asesor`, `lista-seguimientos-vencidos`, `form-presupuesto`, `boton-csv` |
+| `GET /salud` | 200 `{"estado":"ok","empresa":"Mi Pyme"}` |
+| `GET /api/panel` sin auth / con `admin:admin1234` | 401 / 200 (ventas 1306.80, pendiente 405.00, 2 facturas, 5 clientes, 6 leads, conversión 16.67 %) |
+| `GET /api/leads?asesor=Carmen López` | 200, 3 leads: Ana Torres, Luis Ruiz, Marta Gil |
+| `GET /api/seguimientos?dias=7` | 200, vencido: Jorge Díaz (2026-12-07); próximos en orden: Luis Ruiz 2026-12-10, Marta Gil 2026-12-12, Pedro Sánchez 2026-12-14 |
+| `POST /api/leads` + `PATCH /api/leads/7` | 201 lead con asesor y seguimiento 2026-12-20; cambio nuevo → contactado 200 |
+| Flujo `POST /api/presupuestos` → aceptar → imprimir → facturar → cobro | 201 presupuesto 4 (base 200.00, IVA 42.00, total 242.00) → aceptado → 200 HTML «Presupuesto nº 4», total 242.00 → factura `2026-0003` → cobro 100 €, pendiente 142.00, estado parcial |
+| `GET /api/exportar/facturas.csv` | 200, cabecera y facturas `2026-0001` pagada, `2026-0002` parcial |
+| `GET /app.js`, `GET /estilos.css` | 200 y 200 |
+
+`iniciar.sh` probado de extremo a extremo con base temporal en
+`/tmp/crm-verif4.db` (base eliminada tras las pruebas): copió
+`.env.example` a `.env`, instaló dependencias, arrancó en el puerto
+8102 con seed correcto (`GET /` 200, `/salud` 200, panel con 5 clientes
+y 6 leads) y se detuvo al expirar el tiempo de prueba sin dejar
+procesos. En esta VM sin escritorio `xdg-open` no encontró navegador
+(esperable; en un equipo con escritorio abre http://127.0.0.1:8102/).
+`iniciar.bat` no se ha ejecutado: no hay Windows en esta VM; su
+contenido sigue el mismo flujo que `iniciar.sh`, verificado.
+
+Servidores de verificación detenidos tras las pruebas; ningún proceso
+quedó en ejecución.
+
 ## Pendiente / no verificado
 
 - `docker compose up`: Docker no está instalado en esta VM, por lo que
@@ -109,3 +174,5 @@ quedó en ejecución.
 - Postgres real: el código es portable (el filtro por mes del panel se
   hace en Python, no con funciones de SQLite), pero solo se ha probado
   con SQLite.
+- `iniciar.bat`: no ejecutado en esta VM (no hay Windows); verificar con
+  doble clic en un equipo Windows antes de darlo por cerrado.

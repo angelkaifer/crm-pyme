@@ -27,7 +27,7 @@
   <section id="app" hidden>
     <h2>Panel</h2>
     <div id="panel" class="tarjetas"></div>
-    <p><a id="enlace-csv" href="/api/exportar/facturas.csv">Descargar facturas (CSV)</a></p>
+    <p><button id="boton-csv" type="button">Descargar facturas (CSV)</button></p>
 
     <h2>Clientes</h2>
     <input id="buscar-cliente" type="search" placeholder="Buscar por nombre o email…">
@@ -49,10 +49,55 @@
         <option>ganado</option><option>perdido</option>
       </select>
     </label>
+    <label>Filtrar por asesor
+      <select id="filtro-asesor">
+        <option value="">Todos</option>
+      </select>
+    </label>
     <ul id="lista-leads"></ul>
+    <form id="form-lead">
+      <h3>Nuevo lead</h3>
+      <label>Nombre <input name="nombre" required></label>
+      <label>Email <input name="email" type="email" required></label>
+      <label>Estado
+        <select name="estado">
+          <option>nuevo</option><option>contactado</option><option>propuesta</option>
+          <option>ganado</option><option>perdido</option>
+        </select>
+      </label>
+      <label>Origen <input name="origen" placeholder="web, teléfono, feria…"></label>
+      <label>Importe estimado (€) <input name="importe_estimado" type="number" step="0.01" min="0" value="0"></label>
+      <label>Cliente asociado
+        <select name="cliente_id" id="lead-cliente">
+          <option value="">Sin cliente</option>
+        </select>
+      </label>
+      <label>Asesor <input name="asesor" placeholder="Nombre del comercial"></label>
+      <label>Próximo seguimiento <input name="proximo_seguimiento" type="date"></label>
+      <button type="submit">Guardar lead</button>
+    </form>
+
+    <h2>Seguimientos</h2>
+    <p>Leads abiertos con seguimiento vencido o próximo, ordenados por fecha.</p>
+    <label>Próximos en los siguientes
+      <input id="dias-seguimiento" type="number" min="0" max="365" value="7"> días
+    </label>
+    <h3>Vencidos</h3>
+    <ul id="lista-seguimientos-vencidos"></ul>
+    <h3>Próximos</h3>
+    <ul id="lista-seguimientos-proximos"></ul>
 
     <h2>Presupuestos</h2>
     <ul id="lista-presupuestos"></ul>
+    <form id="form-presupuesto">
+      <h3>Nuevo presupuesto</h3>
+      <label>Cliente
+        <select name="cliente_id" id="presupuesto-cliente" required></select>
+      </label>
+      <div id="lineas-presupuesto"></div>
+      <p><button id="boton-linea" type="button">Añadir línea</button></p>
+      <button type="submit">Guardar presupuesto</button>
+    </form>
 
     <h2>Facturas</h2>
     <ul id="lista-facturas"></ul>

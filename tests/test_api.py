@@ -121,3 +121,34 @@ def test_web_principal_sirve_html():
     respuesta = cliente_prueba().get("/")
     assert respuesta.status_code == 200
     assert "CRM Pyme" in respuesta.text
+
+
+def test_web_incluye_formularios_y_secciones():
+    """La interfaz permite probar todo lo principal sin salir de ella."""
+    html = cliente_prueba().get("/").text
+    # Formularios: cliente, lead, presupuesto (con líneas) y cobro.
+    for identificador in (
+        "form-cliente",
+        "form-lead",
+        "filtro-asesor",
+        "form-presupuesto",
+        "lineas-presupuesto",
+        "boton-linea",
+        "form-cobro",
+    ):
+        assert identificador in html
+    # Listados y acciones: panel, seguimientos, presupuestos, facturas, CSV.
+    for identificador in (
+        "panel",
+        "lista-seguimientos-vencidos",
+        "lista-seguimientos-proximos",
+        "dias-seguimiento",
+        "lista-presupuestos",
+        "lista-facturas",
+        "boton-csv",
+    ):
+        assert identificador in html
+    # app.js referencia los endpoints de acciones (aceptar, facturar, imprimir).
+    js = cliente_prueba().get("/app.js").text
+    for fragmento in ("/aceptar", "/facturar", "/imprimir", "/api/seguimientos", "/api/leads"):
+        assert fragmento in js

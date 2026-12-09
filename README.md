@@ -4,6 +4,18 @@ CRM con presupuestos y facturación para pymes: clientes, leads con estado
 y asesor asignado, presupuestos con líneas e IVA, facturas numeradas,
 cobros, panel con totales, búsqueda y filtros, y exportación CSV.
 
+## Probar con interfaz
+
+1. Clona el repositorio (o descarga el código) y entra en la carpeta.
+2. Haz doble clic en `iniciar.bat` (Windows) o ejecuta `./iniciar.sh` (Linux/macOS).
+3. Se abre el navegador en http://127.0.0.1:8102/ — entra con el usuario
+   demo `admin` y la contraseña `admin1234`.
+
+El lanzador crea el entorno virtual, instala las dependencias y siembra
+datos de demo (5 clientes, 6 leads, 3 presupuestos y 2 facturas) la
+primera vez que arranca con la base vacía. Para detenerlo, pulsa Ctrl+C
+en la ventana del servidor.
+
 ## Qué hace
 
 - **Clientes:** alta, búsqueda por nombre o email, email único.
