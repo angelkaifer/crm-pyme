@@ -165,6 +165,66 @@ contenido sigue el mismo flujo que `iniciar.sh`, verificado.
 Servidores de verificación detenidos tras las pruebas; ningún proceso
 quedó en ejecución.
 
+## Rediseño de la interfaz (2026-12-09)
+
+Identidad visual propia — **oficina comercial / pizarra de ventas**,
+distinta del proyecto 1 (azul petróleo + ámbar, serif, barra lateral) y
+del proyecto 2 (papel + tinta + sello rojo, Palatino). Documentada en el
+comentario al principio de `src/crm_pymes/web/estilos.css`: pizarra
+`#17202e`, naranja de cierre `#e4572e`, fondo gris frío `#eef1f4`,
+tarjetas blancas, cifras de dinero en monoespaciada tabular como un
+marcador de ventas. Sin CDNs ni dependencias de pago; CSS/JS propios.
+
+Cambios (`src/crm_pymes/web/index.html`, `app.js`, `estilos.css`):
+
+- Barra superior oscura con marca «Cartera comercial» y navegación por
+  secciones (Panel / Clientes / Leads / Seguimientos / Presupuestos /
+  Facturas), más botón Salir que cierra la sesión guardada.
+- Panel protagonista al entrar: marcador con las 6 cifras (ventas del
+  mes destacada en verde), franja «Llamadas de hoy» (vencidos en rojo,
+  próximos en ámbar) y embudo de ventas (barra segmentada
+  nuevo → contactado → propuesta → ganado / perdido, con leyenda y
+  cifras por estado).
+- Leads como tarjetas de pipeline: nombre, insignia de estado con
+  color, importe estimado, asesor, fecha de seguimiento (en rojo si está
+  vencida) y cambio de estado con solo las transiciones permitidas.
+- Presupuestos como fichas con el total grande y botones
+  Imprimir / Aceptar / Facturar; el formulario calcula el total estimado
+  en vivo al escribir las líneas.
+- Facturas como tabla con barra de cobrado (qué parte está pagada) y
+  botón Cobrar por fila.
+- Formularios con etiquetas visibles, placeholders con ejemplo y textos
+  de ayuda; estados vacíos que guían («Ningún lead con esos filtros.
+  Crea uno nuevo…»); mensajes de confirmación visibles arriba.
+- Accesibilidad: foco visible naranja, `aria-label` en los selectores de
+  estado y en el embudo, `prefers-reduced-motion` respetado, tablas con
+  scroll horizontal en móvil. Sin endpoints nuevos ni cambios de dominio;
+  solo se ha añadido el test `test_web_rediseno_cartera_comercial` en
+  `tests/test_api.py` (33 tests en total). Un test existente exigía la
+  cadena «CRM Pyme» en el HTML: se mantiene como subtítulo de la marca.
+
+Servidor arrancado con base temporal en `/tmp/crm-rediseno3.db` y puerto
+8142 (seed automático: 5 clientes, 6 leads, 2 facturas; base eliminada
+tras las pruebas):
+
+```bash
+CRM_DATABASE_URL="sqlite:////tmp/crm-rediseno3.db" CRM_PUERTO=8142 .venv/bin/python -m crm_pymes.main
+```
+
+| Comprobación | Resultado |
+|---|---|
+| `GET /` | 200, HTML nuevo con `Cartera comercial`, `lista-llamadas-hoy`, `embudo`, `total-presupuesto`, `boton-salir` |
+| `GET /salud` | 200 `{"estado":"ok","empresa":"Mi Pyme"}` |
+| `GET /estilos.css`, `GET /app.js` | 200 y 200 (CSS con `#e4572e`) |
+| `GET /api/panel` con `admin:admin1234` | 200, ventas 1306.80, pendiente 405.00, 2 facturas, 5 clientes, 6 leads, conversión 16.67 % |
+| `GET /api/leads?asesor=Carmen López` | 200, 3 leads: Ana Torres, Luis Ruiz, Marta Gil |
+| `GET /api/seguimientos?dias=7` | 200, vencido: Jorge Díaz (2026-12-07); próximos en orden: Luis Ruiz 2026-12-10, Marta Gil 2026-12-12, Pedro Sánchez 2026-12-14 |
+| `POST /api/leads` | 201 lead «Prueba Rediseño» con asesor Carmen López y seguimiento 2026-12-20 |
+| Flujo `POST /api/presupuestos` → aceptar → imprimir → facturar → cobro | 201 presupuesto 4 (base 200.00, IVA 42.00, total 242.00) → aceptado → 200 HTML «Presupuesto nº 4», total 242.00 → factura `2026-0003` → cobro 100 €, pendiente 142.00, estado parcial |
+| `GET /api/exportar/facturas.csv` | 200 |
+
+Servidor detenido tras las pruebas; ningún proceso quedó en ejecución.
+
 ## Pendiente / no verificado
 
 - `docker compose up`: Docker no está instalado en esta VM, por lo que

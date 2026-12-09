@@ -3,112 +3,200 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CRM Pyme — clientes, presupuestos y facturas</title>
+<meta name="description" content="Cartera comercial: clientes, leads, presupuestos y facturas de la pyme.">
+<title>Cartera comercial — clientes, presupuestos y facturas</title>
 <link rel="stylesheet" href="/estilos.css">
 </head>
 <body>
-<header>
-  <h1>CRM Pyme</h1>
-  <p>Clientes, leads, presupuestos y facturación en un solo lugar.</p>
+<header class="cabecera">
+  <div class="marca">
+    <span class="marca-simbolo" aria-hidden="true">◆</span>
+    <div>
+      <strong class="marca-nombre">Cartera comercial</strong>
+      <span class="marca-sub">CRM Pyme · Ventas, presupuestos y cobros</span>
+    </div>
+  </div>
+  <nav class="navegacion" aria-label="Secciones">
+    <a href="#seccion-panel">Panel</a>
+    <a href="#seccion-clientes">Clientes</a>
+    <a href="#seccion-leads">Leads</a>
+    <a href="#seccion-seguimientos">Seguimientos</a>
+    <a href="#seccion-presupuestos">Presupuestos</a>
+    <a href="#seccion-facturas">Facturas</a>
+  </nav>
+  <button id="boton-salir" type="button" hidden>Salir</button>
 </header>
+
 <main>
-  <section id="login">
-    <h2>Acceso</h2>
-    <p>Usuario de demo: <code>admin</code> · Contraseña: <code>admin1234</code>
-       (cámbiala con <code>CRM_USUARIO</code> y <code>CRM_CLAVE</code>).</p>
-    <form id="form-login">
-      <label>Usuario <input name="usuario" value="admin" required></label>
-      <label>Contraseña <input name="clave" type="password" value="admin1234" required></label>
-      <button type="submit">Entrar</button>
+  <section id="login" class="acceso">
+    <h1>Entra en tu cartera</h1>
+    <p>Todo lo que tienes que vender, llamar y cobrar hoy, en un solo sitio.</p>
+    <form id="form-login" class="ficha">
+      <label>Usuario <input name="usuario" value="admin" autocomplete="username" required></label>
+      <label>Contraseña <input name="clave" type="password" value="admin1234" autocomplete="current-password" required></label>
+      <button type="submit">Entrar en la cartera</button>
     </form>
-    <p id="error-login" class="error" hidden>Credenciales no válidas.</p>
+    <p class="ayuda">Usuario de demo: <code>admin</code> · Contraseña: <code>admin1234</code>
+       (cámbiala con <code>CRM_USUARIO</code> y <code>CRM_CLAVE</code>).</p>
+    <p id="error-login" class="error" hidden>Credenciales no válidas. Revisa el usuario y la contraseña.</p>
   </section>
 
   <section id="app" hidden>
-    <h2>Panel</h2>
-    <div id="panel" class="tarjetas"></div>
-    <p><button id="boton-csv" type="button">Descargar facturas (CSV)</button></p>
+    <p id="mensaje" class="mensaje" role="status" aria-live="polite" hidden></p>
 
-    <h2>Clientes</h2>
-    <input id="buscar-cliente" type="search" placeholder="Buscar por nombre o email…">
-    <ul id="lista-clientes"></ul>
-    <form id="form-cliente">
-      <h3>Nuevo cliente</h3>
-      <label>Nombre <input name="nombre" required></label>
-      <label>Email <input name="email" type="email" required></label>
-      <label>Teléfono <input name="telefono"></label>
-      <label>NIF <input name="nif"></label>
-      <button type="submit">Guardar cliente</button>
-    </form>
+    <section id="seccion-panel" aria-labelledby="titulo-panel">
+      <div class="encabezado-seccion">
+        <div>
+          <h2 id="titulo-panel">Panel</h2>
+          <p class="subtitulo">Cómo va el mes y qué necesita atención hoy.</p>
+        </div>
+        <button id="boton-csv" type="button" class="secundario">Descargar facturas (CSV)</button>
+      </div>
+      <div id="panel" class="marcador"></div>
 
-    <h2>Leads</h2>
-    <label>Filtrar por estado
-      <select id="filtro-lead">
-        <option value="">Todos</option>
-        <option>nuevo</option><option>contactado</option><option>propuesta</option>
-        <option>ganado</option><option>perdido</option>
-      </select>
-    </label>
-    <label>Filtrar por asesor
-      <select id="filtro-asesor">
-        <option value="">Todos</option>
-      </select>
-    </label>
-    <ul id="lista-leads"></ul>
-    <form id="form-lead">
-      <h3>Nuevo lead</h3>
-      <label>Nombre <input name="nombre" required></label>
-      <label>Email <input name="email" type="email" required></label>
-      <label>Estado
-        <select name="estado">
-          <option>nuevo</option><option>contactado</option><option>propuesta</option>
-          <option>ganado</option><option>perdido</option>
-        </select>
+      <div class="hoy">
+        <h3>Llamadas de hoy</h3>
+        <p class="ayuda">Leads con el seguimiento vencido o que toca llamar en los próximos días. Empieza por los vencidos.</p>
+        <ul id="lista-llamadas-hoy" class="llamadas"></ul>
+      </div>
+
+      <div class="embudo-bloque">
+        <h3>Embudo de ventas</h3>
+        <p class="ayuda">Dónde está cada oportunidad: de primer contacto a venta cerrada.</p>
+        <div id="embudo" class="embudo" role="img" aria-label="Embudo de ventas por estado"></div>
+        <ul id="embudo-leyenda" class="embudo-leyenda"></ul>
+      </div>
+    </section>
+
+    <section id="seccion-clientes" aria-labelledby="titulo-clientes">
+      <div class="encabezado-seccion">
+        <div>
+          <h2 id="titulo-clientes">Clientes</h2>
+          <p class="subtitulo">La cartera: quiénes son y cómo contactarlos.</p>
+        </div>
+      </div>
+      <label class="buscador">Buscar cliente
+        <input id="buscar-cliente" type="search" placeholder="Nombre o email, por ejemplo «Plaza»…">
       </label>
-      <label>Origen <input name="origen" placeholder="web, teléfono, feria…"></label>
-      <label>Importe estimado (€) <input name="importe_estimado" type="number" step="0.01" min="0" value="0"></label>
-      <label>Cliente asociado
-        <select name="cliente_id" id="lead-cliente">
-          <option value="">Sin cliente</option>
-        </select>
+      <ul id="lista-clientes" class="clientes"></ul>
+      <form id="form-cliente" class="ficha">
+        <h3>Nuevo cliente</h3>
+        <p class="ayuda">Un cliente nuevo aparece en la cartera y ya se le puede hacer un presupuesto.</p>
+        <label>Nombre <input name="nombre" placeholder="Cafetería La Plaza" required></label>
+        <label>Email <input name="email" type="email" placeholder="hola@cafelaplaza.es" required></label>
+        <label>Teléfono <input name="telefono" type="tel" placeholder="954 111 222"></label>
+        <label>NIF <input name="nif" placeholder="B41000001"></label>
+        <button type="submit">Guardar cliente</button>
+      </form>
+    </section>
+
+    <section id="seccion-leads" aria-labelledby="titulo-leads">
+      <div class="encabezado-seccion">
+        <div>
+          <h2 id="titulo-leads">Leads</h2>
+          <p class="subtitulo">Oportunidades en curso: muévelas de estado cuando avances con el cliente.</p>
+        </div>
+      </div>
+      <div class="filtros">
+        <label>Estado
+          <select id="filtro-lead">
+            <option value="">Todos los estados</option>
+            <option>nuevo</option><option>contactado</option><option>propuesta</option>
+            <option>ganado</option><option>perdido</option>
+          </select>
+        </label>
+        <label>Asesor
+          <select id="filtro-asesor">
+            <option value="">Todos los asesores</option>
+          </select>
+        </label>
+      </div>
+      <div id="lista-leads" class="pipeline"></div>
+      <form id="form-lead" class="ficha">
+        <h3>Nuevo lead</h3>
+        <p class="ayuda">Anota el contacto y cuándo hay que llamarlo: aparecerá en Seguimientos.</p>
+        <label>Nombre <input name="nombre" placeholder="Ana Torres" required></label>
+        <label>Email <input name="email" type="email" placeholder="ana@ejemplo.es" required></label>
+        <label>Estado
+          <select name="estado">
+            <option>nuevo</option><option>contactado</option><option>propuesta</option>
+            <option>ganado</option><option>perdido</option>
+          </select>
+        </label>
+        <label>Origen <input name="origen" placeholder="web, teléfono, feria…"></label>
+        <label>Importe estimado (€) <input name="importe_estimado" type="number" step="0.01" min="0" value="0"></label>
+        <label>Cliente asociado
+          <select name="cliente_id" id="lead-cliente">
+            <option value="">Sin cliente</option>
+          </select>
+        </label>
+        <label>Asesor <input name="asesor" placeholder="Nombre del comercial"></label>
+        <label>Próximo seguimiento <input name="proximo_seguimiento" type="date"></label>
+        <button type="submit">Guardar lead</button>
+      </form>
+    </section>
+
+    <section id="seccion-seguimientos" aria-labelledby="titulo-seguimientos">
+      <div class="encabezado-seccion">
+        <div>
+          <h2 id="titulo-seguimientos">Seguimientos</h2>
+          <p class="subtitulo">A quién hay que llamar y cuándo. Los vencidos van primero.</p>
+        </div>
+      </div>
+      <label class="horizonte">Próximos en los siguientes
+        <input id="dias-seguimiento" type="number" min="0" max="365" value="7"> días
       </label>
-      <label>Asesor <input name="asesor" placeholder="Nombre del comercial"></label>
-      <label>Próximo seguimiento <input name="proximo_seguimiento" type="date"></label>
-      <button type="submit">Guardar lead</button>
-    </form>
+      <h3 class="alerta-titulo">Vencidos: llama ya</h3>
+      <ul id="lista-seguimientos-vencidos" class="llamadas"></ul>
+      <h3>Próximos</h3>
+      <ul id="lista-seguimientos-proximos" class="llamadas"></ul>
+    </section>
 
-    <h2>Seguimientos</h2>
-    <p>Leads abiertos con seguimiento vencido o próximo, ordenados por fecha.</p>
-    <label>Próximos en los siguientes
-      <input id="dias-seguimiento" type="number" min="0" max="365" value="7"> días
-    </label>
-    <h3>Vencidos</h3>
-    <ul id="lista-seguimientos-vencidos"></ul>
-    <h3>Próximos</h3>
-    <ul id="lista-seguimientos-proximos"></ul>
+    <section id="seccion-presupuestos" aria-labelledby="titulo-presupuestos">
+      <div class="encabezado-seccion">
+        <div>
+          <h2 id="titulo-presupuestos">Presupuestos</h2>
+          <p class="subtitulo">El camino es: presupuesto → aceptar → facturar → cobrar.</p>
+        </div>
+      </div>
+      <div id="lista-presupuestos" class="presupuestos"></div>
+      <form id="form-presupuesto" class="ficha">
+        <h3>Nuevo presupuesto</h3>
+        <p class="ayuda">Añade líneas con su IVA: el total se calcula solo. Solo se factura un presupuesto aceptado.</p>
+        <label>Cliente
+          <select name="cliente_id" id="presupuesto-cliente" required></select>
+        </label>
+        <div id="lineas-presupuesto"></div>
+        <p><button id="boton-linea" type="button" class="secundario">Añadir línea</button></p>
+        <p class="total-estimado">Total estimado: <strong id="total-presupuesto">0,00 €</strong></p>
+        <button type="submit">Guardar presupuesto</button>
+      </form>
+    </section>
 
-    <h2>Presupuestos</h2>
-    <ul id="lista-presupuestos"></ul>
-    <form id="form-presupuesto">
-      <h3>Nuevo presupuesto</h3>
-      <label>Cliente
-        <select name="cliente_id" id="presupuesto-cliente" required></select>
-      </label>
-      <div id="lineas-presupuesto"></div>
-      <p><button id="boton-linea" type="button">Añadir línea</button></p>
-      <button type="submit">Guardar presupuesto</button>
-    </form>
-
-    <h2>Facturas</h2>
-    <ul id="lista-facturas"></ul>
-    <form id="form-cobro">
-      <h3>Registrar cobro</h3>
-      <label>ID de factura <input name="factura_id" type="number" min="1" required></label>
-      <label>Importe (€) <input name="importe" type="number" step="0.01" min="0.01" required></label>
-      <label>Método <input name="metodo" placeholder="transferencia"></label>
-      <button type="submit">Registrar cobro</button>
-    </form>
-    <p id="mensaje"></p>
+    <section id="seccion-facturas" aria-labelledby="titulo-facturas">
+      <div class="encabezado-seccion">
+        <div>
+          <h2 id="titulo-facturas">Facturas y cobros</h2>
+          <p class="subtitulo">Qué se ha facturado, qué está cobrado y qué queda pendiente.</p>
+        </div>
+      </div>
+      <div class="tabla-scroll">
+        <table class="facturas">
+          <thead>
+            <tr><th>Número</th><th>Total</th><th>Cobrado</th><th>Pendiente</th><th>Estado</th><th></th></tr>
+          </thead>
+          <tbody id="lista-facturas"></tbody>
+        </table>
+      </div>
+      <form id="form-cobro" class="ficha">
+        <h3>Registrar cobro</h3>
+        <p class="ayuda">Un cobro nunca puede ser mayor que lo pendiente de esa factura.</p>
+        <label>ID de factura <input name="factura_id" type="number" min="1" required></label>
+        <label>Importe (€) <input name="importe" type="number" step="0.01" min="0.01" placeholder="100,00" required></label>
+        <label>Método <input name="metodo" placeholder="transferencia"></label>
+        <button type="submit">Registrar cobro</button>
+      </form>
+    </section>
   </section>
 </main>
 <script src="/app.js"></script>

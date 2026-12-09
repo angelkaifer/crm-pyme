@@ -152,3 +152,27 @@ def test_web_incluye_formularios_y_secciones():
     js = cliente_prueba().get("/app.js").text
     for fragmento in ("/aceptar", "/facturar", "/imprimir", "/api/seguimientos", "/api/leads"):
         assert fragmento in js
+
+
+def test_web_rediseno_cartera_comercial():
+    """Rediseño 2026-12-09: identidad propia de oficina comercial.
+
+    Marcador, llamadas de hoy, embudo de ventas, tarjetas de pipeline,
+    total estimado del presupuesto en vivo y botón de salida.
+    """
+    html = cliente_prueba().get("/").text
+    for identificador in (
+        "Cartera comercial",
+        "lista-llamadas-hoy",
+        "embudo",
+        "lista-leads",
+        "total-presupuesto",
+        "boton-salir",
+    ):
+        assert identificador in html
+    css = cliente_prueba().get("/estilos.css").text
+    assert "#e4572e" in css  # naranja de cierre, acento propio del proyecto
+    assert "oficina comercial" in css
+    js = cliente_prueba().get("/app.js").text
+    for fragmento in ("tarjeta-lead", "pintarEmbudo", "actualizarTotalPresupuesto", "barra-cobro"):
+        assert fragmento in js
